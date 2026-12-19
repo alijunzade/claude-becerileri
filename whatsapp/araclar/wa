@@ -1,0 +1,31 @@
+#!/bin/zsh
+# wa: WhatsApp masaüstü tek komut (1 Kas 2026). Ekran görüntüsü Read ile açılmaz, metin erişilebilirlik ağacından gelir.
+#   wa oku "<ad>" [N]          sohbeti adla (ya da tek adaya inen kısmi adla: "Proje ekip") aç + başlığı iki yoldan doğrula (OCR + AX) + son N mesaj (vars. 25)
+#   wa son "<ad>" [N]          açık sohbeti gezinmeden oku; başlık <ad> değilse okumaz (çıkış 9)
+#   wa yaz "<ad>" <metin.txt>  kuru deneme (gonder.sh); geçerse:  wa yaz "<ad>" <metin.txt> --gonder   (resmî kurum: + --etiketsiz)
+#   wa kutu                    yazma kutusundaki metin
+# Çıkış kodları ac.sh/gonder.sh ile aynı; 9 = AX başlığı beklenen adla tutmuyor (DUR); 10 = WhatsApp önde değil, ön kapı (kapi.sh) hiçbir tuş/tıklama göndermedi (DUR).
+W=${0:A:h}; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+sade() { /usr/bin/python3 -c 'import sys,unicodedata as u,re
+s=u.normalize("NFKD",sys.argv[1].replace("ı","i").replace("İ","i")).lower()
+print(re.sub(r"[^a-z0-9()]","","".join(c for c in s if not u.combining(c))))' "$1"; }
+case "$1" in
+  oku)
+    $W/ac.sh "$2" $T/s.png > $T/ac.txt; RC=$?; cat $T/ac.txt; (( RC == 0 )) || exit $RC
+    # 12 Ara 2026: kısmi adla ("Proje ekip") açıldıysa ac.sh tam adı "AD:" satırında verir; doğrulama tam adla
+    AD=$(sed -n 's/^AD: //p' $T/ac.txt | head -1); [[ -n "$AD" ]] || AD="$2"
+    B=$($W/metin --baslik)
+    [[ "$(sade "$B")" == "$(sade "$AD")" || "$(sade "$B")(siz)" == "$(sade "$AD")" ]] || { echo "AX BAŞLIK FARKLI: '$B' (beklenen '$AD'): dur"; exit 9; }
+    $W/metin --son ${3:-25} | sed 1d ;;
+  son)
+    [[ -n "$2" ]] || { echo "kullanım: wa son \"<ad>\" [N]"; exit 1; }
+    B=$($W/metin --baslik)
+    [[ "$(sade "$B")" == "$(sade "$2")" || "$(sade "$B")(siz)" == "$(sade "$2")" ]] || { echo "AÇIK SOHBET '$2' DEĞİL: okunmadı"; exit 9; }
+    $W/metin --son ${3:-25} | sed 1d ;;
+  kutu) $W/metin --kutu ;;
+  yaz)
+    $W/gonder.sh "$2" "$3" "${@:4}"; RC=$?
+    [[ " ${*:4} " == *" --gonder "* && $RC == 0 ]] && { echo "--- son 3 ---"; $W/metin --son 3 | sed 1d; }
+    exit $RC ;;
+  *) sed -n 2,7p $0; exit 1 ;;
+esac

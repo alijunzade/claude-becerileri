@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="tr">
+<!--
+  ŞABLON: Instagram 5 slaytlık carousel (1080x1080)
+  Bu dosya çalışan, kalibre edilmiş bir örnektir. Kullanımı:
+   1) Çalışma dizinine kopyala.
+   2) İçeriği (başlık, maddeler, künye) kendi konuna göre değiştir.
+   3) Tema için :root değişkenlerini ve .slide zemin gradient'ini değiştir (references/temalar.md).
+   4) node render.js ile bas, out/feed-test.png ile mobil okunabilirliği doğrula.
+
+  Yapı: her slayt bir .slide (id=s1..s5). Üç gövde düzeni var:
+   - .s1  kapak     : eyebrow + h1 + kanca + kişi + künye şeridi + kaydırma oku
+   - (2-4) liste    : .hd (eyebrow + h2 + rule) + .items (5 x .item)
+   - .s5  künye/CTA : .grid (2 kutu) + .perks + .aud + .cta (fiyat)
+
+  Font yolları node_modules'e bakar:
+    npm i @fontsource-variable/inter @fontsource-variable/source-serif-4
+  latin-ext alt kümesi şart: Türkçe karakterler için.
+-->
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:'SS4';src:url('node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-ext-wght-normal.woff2') format('woff2-variations');font-weight:200 900;font-style:normal;}
+@font-face{font-family:'SS4';src:url('node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-ext-wght-italic.woff2') format('woff2-variations');font-weight:200 900;font-style:italic;}
+@font-face{font-family:'Intr';src:url('node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2') format('woff2-variations');font-weight:100 900;font-style:normal;}
+
+:root{
+  --gold:#D2B173;
+  --gold-deep:#A8873F;
+  --paper:#F6F3EC;
+  --muted:#AFC0D4;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#181818;}
+
+.slide{
+  width:1080px;height:1080px;position:relative;overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(1150px 820px at 20% 2%,  #1B3468 0%, rgba(27,52,104,0) 58%),
+    radial-gradient(900px 760px at 92% 96%, #3A2A12 0%, rgba(58,42,18,0) 52%),
+    #091428;
+  font-family:'Intr',sans-serif;color:var(--paper);
+  display:flex;flex-direction:column;
+  padding:60px 68px 56px;
+  margin:0 auto 28px;
+}
+/* vignette: gözü merkeze kilitler */
+.slide::before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(125% 95% at 50% 40%, transparent 42%, rgba(0,0,0,.62) 100%);
+}
+/* film grain */
+.slide::after{
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.15;
+  mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 1024 1024' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='1' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:512px 512px;
+}
+.frame{position:absolute;inset:30px;border:1px solid rgba(210,177,115,.20);z-index:3;pointer-events:none;}
+.frame::before,.frame::after{content:"";position:absolute;width:52px;height:52px;border:0 solid var(--gold);}
+.frame::before{top:-1px;left:-1px;border-top-width:2px;border-left-width:2px;}
+.frame::after{bottom:-1px;right:-1px;border-bottom-width:2px;border-right-width:2px;}
+
+/* taşan altın ark: kaydırma sinyali + derinlik */
+.arc{position:absolute;right:-250px;top:50%;transform:translateY(-50%);width:760px;height:760px;
+  border:1.5px solid rgba(210,177,115,.16);border-radius:50%;z-index:1;pointer-events:none;}
+.arc::before{content:"";position:absolute;inset:96px;border:1px solid rgba(210,177,115,.10);border-radius:50%;}
+
+.brand{display:flex;align-items:center;gap:15px;position:relative;z-index:5;}
+.brand .mark{width:38px;height:38px;flex:0 0 38px;}
+.brand .txt{font-size:19px;letter-spacing:.28em;font-weight:600;color:var(--gold);text-transform:uppercase;}
+.brand .sub{font-size:14px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-top:5px;}
+
+.body{flex:1;display:flex;flex-direction:column;position:relative;z-index:5;}
+.eyebrow{font-size:21px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;}
+h1,h2{font-family:'SS4',serif;font-weight:600;letter-spacing:-.015em;text-wrap:balance;}
+.rule{height:3px;width:132px;background:linear-gradient(90deg,var(--gold),rgba(210,177,115,0));}
+
+.foot{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:flex-end;
+  font-size:19px;color:var(--muted);letter-spacing:.04em;}
+.pg{font-size:17px;letter-spacing:.26em;color:var(--gold-deep);}
+
+/* ---------- S1 kapak ---------- */
+.s1 .body{justify-content:center;}
+.s1 h1{font-size:88px;line-height:1.05;margin:22px 0 0;max-width:900px;}
+.s1 h1 em{font-style:normal;background:linear-gradient(178deg,#F3E2B4 4%,#D2B173 52%,#A8873F 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+.s1 .glow{filter:drop-shadow(0 0 26px rgba(210,177,115,.16));}
+.s1 .hook{font-size:34px;line-height:1.45;color:#DCE6F1;margin-top:30px;max-width:855px;font-weight:300;}
+.s1 .hook b{font-weight:600;color:var(--paper);}
+.s1 .who{margin-top:40px;display:flex;align-items:center;gap:20px;}
+.s1 .who .av{width:82px;height:82px;border-radius:50%;flex:0 0 82px;border:1.5px solid rgba(210,177,115,.5);
+  display:flex;align-items:center;justify-content:center;font-family:'SS4',serif;font-size:31px;color:var(--gold);
+  background:rgba(210,177,115,.07);letter-spacing:.02em;overflow:hidden;}
+.s1 .who .av img{width:100%;height:100%;object-fit:cover;}
+.s1 .who .nm{font-family:'SS4',serif;font-size:34px;font-weight:600;line-height:1.2;}
+.s1 .who .rl{font-size:20px;color:var(--muted);margin-top:6px;font-weight:300;}
+.s1 .when{margin-top:42px;display:flex;border:1px solid rgba(210,177,115,.34);border-radius:4px;
+  overflow:hidden;width:fit-content;background:rgba(9,20,40,.4);}
+.s1 .when div{padding:19px 32px;font-size:23px;letter-spacing:.03em;border-right:1px solid rgba(210,177,115,.28);}
+.s1 .when div:last-child{border-right:0;color:var(--gold);font-weight:600;}
+.s1 .when b{font-weight:600;}
+.swipe{display:flex;align-items:center;gap:13px;
+  font-size:18px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:600;}
+
+/* ---------- liste slaytları ---------- */
+.hd{margin-bottom:6px;}
+.hd h2{font-size:62px;line-height:1.08;margin-top:16px;}
+.hd .rule{margin-top:24px;}
+.items{display:flex;flex-direction:column;gap:30px;flex:1;justify-content:center;padding:6px 0;}
+.item{display:flex;gap:24px;align-items:flex-start;}
+.item .n{width:52px;flex:0 0 52px;font-family:'SS4',serif;font-size:30px;color:var(--gold);
+  line-height:1.3;font-weight:600;}
+.item .n i{display:block;width:30px;height:2px;background:var(--gold);margin-top:24px;}
+.item .t{font-size:40px;line-height:1.32;font-weight:400;color:#F0ECE3;letter-spacing:-.004em;}
+.item .t b{font-weight:600;color:#fff;}
+.item .t small{display:block;font-size:27px;color:var(--muted);margin-top:9px;font-weight:300;line-height:1.4;}
+
+/* ---------- S5 ---------- */
+.s5 .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:14px;}
+.s5 .cell{border:1px solid rgba(210,177,115,.26);border-radius:5px;padding:26px 28px;background:rgba(255,255,255,.028);}
+.s5 .cell .k{font-size:18px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;}
+.s5 .cell .v{font-family:'SS4',serif;font-size:42px;margin-top:12px;font-weight:600;line-height:1.12;}
+.s5 .cell .v span{font-size:24px;color:var(--muted);font-family:'Intr',sans-serif;font-weight:300;display:block;margin-top:8px;}
+.s5 .perks{margin-top:30px;display:flex;flex-direction:column;gap:20px;}
+.s5 .perk{display:flex;align-items:center;gap:18px;font-size:32px;color:#F0ECE3;font-weight:300;}
+.s5 .perk svg{flex:0 0 26px;}
+.s5 .aud{margin-top:30px;padding-top:26px;border-top:1px solid rgba(210,177,115,.18);}
+.s5 .aud .k{font-size:18px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;}
+.s5 .aud .v{font-size:27px;line-height:1.45;color:#DCE6F1;font-weight:300;margin-top:12px;}
+.s5 .cta{margin-top:auto;padding-top:30px;border-top:1px solid rgba(210,177,115,.3);
+  display:flex;justify-content:space-between;align-items:flex-end;}
+.s5 .cta .big{font-family:'SS4',serif;font-size:38px;font-weight:600;}
+.s5 .cta .small{font-size:23px;color:var(--muted);margin-top:10px;font-weight:300;}
+.s5 .price{text-align:right;}
+.s5 .price .p{font-family:'SS4',serif;font-size:66px;font-weight:600;line-height:1;
+  background:linear-gradient(178deg,#F3E2B4 6%,#D2B173 55%,#A8873F 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+.s5 .price .pl{font-size:18px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:11px;}
+</style>
+</head>
+<body>
+
+<!-- ============ 1 · KAPAK ============ -->
+<div class="slide s1" id="s1">
+  <div class="arc"></div>
+  <div class="frame"></div>
+  <div class="brand">
+    <div class="mark"><svg width="38" height="38" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="16" stroke="#D2B173" stroke-width="1.2"/><path d="M17 5.5v23M5.5 17h23" stroke="#D2B173" stroke-width=".8" opacity=".45"/><circle cx="17" cy="17" r="6.4" stroke="#D2B173" stroke-width="1.2"/></svg></div>
+    <div><div class="txt">Kurum Adı</div><div class="sub">Akademik Eğitim · Araştırma · Klinik Uygulama</div></div>
+  </div>
+  <div class="body">
+    <div class="eyebrow">Online Canlı Eğitim · 2 Oturum</div>
+    <div class="glow"><h1>Akademik Yazım ve<br>Literatür Taramada<br><em>Yapay Zekâ Araçları</em></h1></div>
+    <div class="hook">Aynı araç ya haftalarınızı geri verir <b>ya da kaynakçanıza var olmayan makaleler yazar.</b> Farkı yaratan, onu nasıl kurduğunuzdur.</div>
+    <div class="who">
+      <div class="av">AS</div>
+      <div>
+        <div class="nm">Dr. Ad Soyad</div>
+        <div class="rl">Psikiyatri Uzmanı · Kurum Adı</div>
+      </div>
+    </div>
+    <div class="when">
+      <div><b>19 Ağustos 2026</b> · Çarşamba</div>
+      <div>20:00 - 22:00</div>
+      <div>Zoom</div>
+    </div>
+  </div>
+  <div class="foot"><div>ornek.com</div><div class="swipe">Kaydır <svg width="34" height="14" viewBox="0 0 34 14" fill="none"><path d="M0 7h31M25 1.5L31.5 7 25 12.5" stroke="#D2B173" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+</div>
+
+<!-- ============ 2 · KAZANIMLAR ============ -->
+<div class="slide" id="s2">
+  <div class="frame"></div>
+  <div class="brand">
+    <div class="mark"><svg width="38" height="38" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="16" stroke="#D2B173" stroke-width="1.2"/><path d="M17 5.5v23M5.5 17h23" stroke="#D2B173" stroke-width=".8" opacity=".45"/><circle cx="17" cy="17" r="6.4" stroke="#D2B173" stroke-width="1.2"/></svg></div>
+    <div><div class="txt">Kurum Adı</div><div class="sub">Akademik yazımda yapay zekâ · 19 Ağustos, 20:00</div></div>
+  </div>
+  <div class="body">
+    <div class="hd" style="margin-top:30px">
+      <div class="eyebrow">İki saat sonra</div>
+      <h2>Elinizde ne olacak?</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="items">
+      <div class="item"><div class="n">01</div><div class="t">Literatürü <b>saatler yerine dakikalar</b> içinde tarayan bir düzen<small>Consensus ve Scite AI ile, kanıt gücünü de görerek</small></div></div>
+      <div class="item"><div class="n">02</div><div class="t">Alanınıza göre kurulmuş <b>kendi akademik botunuz</b><small>Akademik dizayn botu, Claude projesi ve connector'lar</small></div></div>
+      <div class="item"><div class="n">03</div><div class="t">Derleme, giriş ve tartışma bölümleri için çalışan bir <b>taslak akışı</b></div></div>
+      <div class="item"><div class="n">04</div><div class="t">Uydurma atıfları yakalayan bir <b>kaynakça denetimi</b></div></div>
+      <div class="item"><div class="n">05</div><div class="t">Makaleniz dergiye gitmeden önce <b>kendi hakem raporunuz</b></div></div>
+    </div>
+  </div>
+  <div class="foot"><div>Dr. Ad Soyad</div><div class="pg">02 / 05</div></div>
+</div>
+
+<!-- ============ 3 · OTURUM 1 ============ -->
+<div class="slide" id="s3">
+  <div class="frame"></div>
+  <div class="brand">
+    <div class="mark"><svg width="38" height="38" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="16" stroke="#D2B173" stroke-width="1.2"/><path d="M17 5.5v23M5.5 17h23" stroke="#D2B173" stroke-width=".8" opacity=".45"/><circle cx="17" cy="17" r="6.4" stroke="#D2B173" stroke-width="1.2"/></svg></div>
+    <div><div class="txt">Kurum Adı</div></div>
+  </div>
+  <div class="body">
+    <div class="hd" style="margin-top:30px">
+      <div class="eyebrow">1. Oturum · 20:00 - 20:55</div>
+      <h2>Literatür taraması ve<br>kendi akademik botunuz</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="items">
+      <div class="item"><div class="n"><i></i></div><div class="t">Yapay zekâ akademik çalışmada ne yapar, ne yapamaz<small>YÖK ve TÜBİTAK rehberleri: beyan, sorumluluk ve gizlilik sınırları</small></div></div>
+      <div class="item"><div class="n"><i></i></div><div class="t"><b>Consensus</b> ve <b>Scite AI</b> ile literatür tarama<small>Soru kurma, kanıt gücünü okuma, destekleyen-çelişen atıflar</small></div></div>
+      <div class="item"><div class="n"><i></i></div><div class="t">Akademik dizayn botu oluşturma<small>Kendi alanınıza ve yazım tarzınıza göre talimat seti</small></div></div>
+      <div class="item"><div class="n"><i></i></div><div class="t">Claude'da proje kurma<small>Makalelerinizi yükleyip kalıcı bir çalışma alanı yaratma</small></div></div>
+      <div class="item"><div class="n"><i></i></div><div class="t">Connector'larla veri tabanlarına bağlanma<small>Aramadan yazıma tek akışta çalışma</small></div></div>
+    </div>
+  </div>
+  <div class="foot"><div>Ekran paylaşımıyla canlı uygulama</div><div class="pg">03 / 05</div></div>
+</div>
+
+<!-- ============ 4 · OTURUM 2 ============ -->
+<div class="slide" id="s4">
+  <div class="frame"></div>
+  <div class="brand">
+    <div class="mark"><svg width="38" height="38" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="16" stroke="#D2B173" stroke-width="1.2"/><path d="M17 5.5v23M5.5 17h23" stroke="#D2B173" stroke-width=".8" opacity=".45"/><circle cx="17" cy="17" r="6.4" stroke="#D2B173" stroke-width="1.2"/></svg></div>
+    <div><div class="txt">Kurum Adı</div></div>
+  </div>
+  <div class="body">
+    <div class="hd" style="margin-top:30px">
+      <div class="eyebrow">2. Oturum · 21:10 - 22:00</div>
+      <h2>Uygulama:<br>derlemeden hakemliğe</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="items">
+      <div class="item"><div class="n"><i></i></div><div class="t">Güncel bir derleme taslağının canlı çıkarılması<small>Konu seçiminden başlık yapısına, adım adım</small></div></div>
+      <div class="item"><div class="n"><i></i></div><div class="t">Araştırma dizaynı oluşturma<small>Soru, yöntem ve örneklem kurgusunu sınama</small></div></div>
+      <div class="item"><div class="n"><i></i></div><div class="t">Giriş ve tartışma taslağı yazımı<small>Literatürle bağ kuran, atıfa dayalı paragraflar</small></div></div>
+      <div class="item"><div class="n"><i></i></div><div class="t">Kendi makalenize hakemlik<small>Yalnızca kendi metniniz üzerinde, gönderim öncesi eleştirel okuma</small></div></div>
+      <div class="item"><div class="n"><i></i></div><div class="t">Kaynakça gerçeklik kontrolü<small>Var olmayan atıf "uydurma" sayılır: tek tek doğrulama yöntemi</small></div></div>
+    </div>
+  </div>
+  <div class="foot"><div>YÖK (2024) ve TÜBİTAK (2026) yapay zekâ rehberleri çerçevesinde</div><div class="pg">04 / 05</div></div>
+</div>
+
+<!-- ============ 5 · KATILIM ============ -->
+<div class="slide s5" id="s5">
+  <div class="arc" style="right:-320px;top:34%"></div>
+  <div class="frame"></div>
+  <div class="brand">
+    <div class="mark"><svg width="38" height="38" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="16" stroke="#D2B173" stroke-width="1.2"/><path d="M17 5.5v23M5.5 17h23" stroke="#D2B173" stroke-width=".8" opacity=".45"/><circle cx="17" cy="17" r="6.4" stroke="#D2B173" stroke-width="1.2"/></svg></div>
+    <div><div class="txt">Kurum Adı</div></div>
+  </div>
+  <div class="body">
+    <div class="hd" style="margin-top:26px;margin-bottom:4px">
+      <div class="eyebrow">Katılım</div>
+      <h2 style="font-size:58px">Kontenjan sınırlıdır</h2>
+    </div>
+    <div class="grid">
+      <div class="cell"><div class="k">Tarih</div><div class="v">19 Ağustos 2026<span>Çarşamba</span></div></div>
+      <div class="cell"><div class="k">Saat</div><div class="v">20:00 - 22:00<span>2 oturum · 15 dk ara</span></div></div>
+    </div>
+    <div class="perks">
+      <div class="perk"><svg width="26" height="26" viewBox="0 0 22 22" fill="none"><path d="M4 11.5l4.5 4.5L18 6" stroke="#D2B173" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Online canlı · Zoom üzerinden</div>
+      <div class="perk"><svg width="26" height="26" viewBox="0 0 22 22" fill="none"><path d="M4 11.5l4.5 4.5L18 6" stroke="#D2B173" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Kayıt erişimi · tekrar izleyebilirsiniz</div>
+      <div class="perk"><svg width="26" height="26" viewBox="0 0 22 22" fill="none"><path d="M4 11.5l4.5 4.5L18 6" stroke="#D2B173" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Katılım sertifikası</div>
+    </div>
+    <div class="aud">
+      <div class="k">Kimler için</div>
+      <div class="v">Akademisyenler · Doktora ve uzmanlık öğrencileri · Tez yazan hekim ve psikologlar · Araştırma yürüten klinisyenler</div>
+    </div>
+    <div class="cta">
+      <div>
+        <div class="big">Kayıt ve bilgi</div>
+        <div class="small">ornek.com · Instagram'dan DM</div>
+      </div>
+      <div class="price"><div class="p">4.500 ₺</div><div class="pl">Katılım Ücreti</div></div>
+    </div>
+  </div>
+  <div class="foot" style="margin-top:24px"><div>Dr. Ad Soyad</div><div class="pg">05 / 05</div></div>
+</div>
+
+</body>
+</html>
